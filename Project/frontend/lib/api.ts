@@ -33,7 +33,21 @@ api.interceptors.response.use(
       status: error.response?.status,
       data: error.response?.data,
       url: error.config?.url,
+      baseURL: error.config?.baseURL,
     })
+    
+    // Better error message for network errors
+    if (!error.response) {
+      const networkError = new Error(
+        error.code === 'ECONNREFUSED' 
+          ? 'Cannot connect to server. Please check if the backend is running.'
+          : error.message === 'Network Error'
+          ? `Network Error: Cannot reach ${error.config?.baseURL || API_BASE_URL}. Please check CORS configuration.`
+          : error.message
+      )
+      return Promise.reject(networkError)
+    }
+    
     return Promise.reject(error)
   }
 )

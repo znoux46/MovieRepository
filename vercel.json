@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd Project/frontend && npm install && npm run build",
+  "outputDirectory": "Project/frontend/.next",
+  "devCommand": "cd Project/frontend && npm run dev",
+  "installCommand": "cd Project/frontend && npm install",
+  "framework": "nextjs"
+}
