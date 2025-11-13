@@ -3,9 +3,9 @@ using Project.DTOs;
 
 namespace Project.Validators
 {
-    public class CreatePostDtoValidator : AbstractValidator<CreatePostDto>
+    public class UpdateMovieDtoValidator : AbstractValidator<UpdateMovieDto>
     {
-        public CreatePostDtoValidator()
+        public UpdateMovieDtoValidator()
         {
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("Name is required")
@@ -19,6 +19,14 @@ namespace Project.Validators
                 .MaximumLength(500).WithMessage("Image URL must not exceed 500 characters")
                 .Must(BeValidUrl).WithMessage("Image URL must be a valid URL")
                 .When(x => !string.IsNullOrEmpty(x.ImageUrl));
+
+            RuleFor(x => x.Genre)
+                .MaximumLength(100).WithMessage("Genre must not exceed 100 characters")
+                .When(x => !string.IsNullOrEmpty(x.Genre));
+
+            RuleFor(x => x.Rating)
+                .InclusiveBetween(1, 5).WithMessage("Rating must be between 1 and 5")
+                .When(x => x.Rating.HasValue);
         }
 
         private bool BeValidUrl(string? url)
@@ -31,6 +39,7 @@ namespace Project.Validators
         }
     }
 }
+
 
 
 

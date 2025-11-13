@@ -8,9 +8,9 @@ namespace Project.Mappings
     {
         public MappingProfile()
         {
-            CreateMap<Post, PostDto>();
-            CreateMap<CreatePostDto, Post>();
-            CreateMap<UpdatePostDto, Post>();
+            CreateMap<Movie, MovieDto>();
+            CreateMap<CreateMovieDto, Movie>();
+            CreateMap<UpdateMovieDto, Movie>();
         }
     }
 }

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Project.Models
 {
-    public class Post
+    public class Movie
     {
         [Key]
         public Guid Id { get; set; } = Guid.NewGuid();
@@ -18,6 +18,12 @@ namespace Project.Models
 
         [MaxLength(500)]
         public string? ImageUrl { get; set; }
+
+        [MaxLength(100)]
+        public string? Genre { get; set; }
+
+        [Range(1, 5)]
+        public int? Rating { get; set; }
 
         [Required]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

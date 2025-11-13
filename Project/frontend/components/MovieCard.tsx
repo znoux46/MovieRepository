@@ -1,34 +1,34 @@
 'use client'
 
-import { Post } from '@/lib/api'
+import { Movie } from '@/lib/api'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useMutation, useQueryClient } from 'react-query'
-import { postApi } from '@/lib/api'
-import { Eye, Edit, Trash2, Calendar } from 'lucide-react'
+import { movieApi } from '@/lib/api'
+import { Eye, Edit, Trash2, Calendar, Star, Film } from 'lucide-react'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 
-interface PostCardProps {
-  post: Post
+interface MovieCardProps {
+  movie: Movie
   index?: number
 }
 
-export default function PostCard({ post, index = 0 }: PostCardProps) {
+export default function MovieCard({ movie, index = 0 }: MovieCardProps) {
   const queryClient = useQueryClient()
 
-  const deleteMutation = useMutation(() => postApi.delete(post.id), {
+  const deleteMutation = useMutation(() => movieApi.delete(movie.id), {
     onSuccess: () => {
-      queryClient.invalidateQueries('posts')
-      toast.success('Post deleted successfully!')
+      queryClient.invalidateQueries('movies')
+      toast.success('Movie deleted successfully!')
     },
     onError: () => {
-      toast.error('Failed to delete post')
+      toast.error('Failed to delete movie')
     },
   })
 
   const handleDelete = () => {
-    if (window.confirm(`Are you sure you want to delete "${post.name}"?`)) {
+    if (window.confirm(`Are you sure you want to delete "${movie.name}"?`)) {
       deleteMutation.mutate()
     }
   }
@@ -53,34 +53,52 @@ export default function PostCard({ post, index = 0 }: PostCardProps) {
           {/* Avatar placeholder */}
           <div className="flex-shrink-0">
             <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-semibold text-lg">
-              {post.name.charAt(0).toUpperCase()}
+              {movie.name.charAt(0).toUpperCase()}
             </div>
           </div>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
             {/* Header */}
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h2 className="font-bold text-gray-900 hover:underline cursor-pointer">
-                {post.name}
+                {movie.name}
               </h2>
+              {movie.genre && (
+                <>
+                  <span className="text-gray-500 text-sm">·</span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-medium">
+                    <Film className="h-3 w-3" />
+                    {movie.genre}
+                  </span>
+                </>
+              )}
+              {movie.rating && (
+                <>
+                  <span className="text-gray-500 text-sm">·</span>
+                  <span className="inline-flex items-center gap-1 text-yellow-600 text-sm font-medium">
+                    <Star className="h-4 w-4 fill-current" />
+                    {movie.rating}/5
+                  </span>
+                </>
+              )}
               <span className="text-gray-500 text-sm">·</span>
-              <span className="text-gray-500 text-sm">{formatDate(post.createdAt)}</span>
+              <span className="text-gray-500 text-sm">{formatDate(movie.createdAt)}</span>
             </div>
 
             {/* Description */}
             <p className="text-gray-900 mb-3 leading-relaxed whitespace-pre-wrap break-words">
-              {post.description}
+              {movie.description}
             </p>
 
             {/* Image */}
-            {post.imageUrl && (
-              <Link href={`/posts/${post.id}`}>
+            {movie.imageUrl && (
+              <Link href={`/movies/${movie.id}`}>
                 <div className="relative w-full rounded-2xl overflow-hidden mb-3 border border-gray-200 cursor-pointer hover:border-primary-300 transition-colors group">
                   <div className="relative w-full aspect-video bg-gradient-to-br from-gray-100 to-gray-200">
                     <Image
-                      src={post.imageUrl}
-                      alt={post.name}
+                      src={movie.imageUrl}
+                      alt={movie.name}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
@@ -95,7 +113,7 @@ export default function PostCard({ post, index = 0 }: PostCardProps) {
             {/* Actions */}
             <div className="flex items-center gap-6 mt-2">
               <Link
-                href={`/posts/${post.id}`}
+                href={`/movies/${movie.id}`}
                 className="flex items-center gap-2 text-gray-500 hover:text-primary-600 transition-colors group"
               >
                 <div className="p-2 rounded-full group-hover:bg-primary-50 transition-colors">
@@ -104,7 +122,7 @@ export default function PostCard({ post, index = 0 }: PostCardProps) {
                 <span className="text-sm">View</span>
               </Link>
               <Link
-                href={`/posts/${post.id}/edit`}
+                href={`/movies/${movie.id}/edit`}
                 className="flex items-center gap-2 text-gray-500 hover:text-primary-600 transition-colors group"
               >
                 <div className="p-2 rounded-full group-hover:bg-primary-50 transition-colors">

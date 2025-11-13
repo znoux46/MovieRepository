@@ -5,23 +5,23 @@ using Project.DTOs;
 
 namespace Project.Repositories
 {
-    public class PostRepository : IPostRepository
+    public class MovieRepository : IMovieRepository
     {
         private readonly ApplicationDbContext _context;
 
-        public PostRepository(ApplicationDbContext context)
+        public MovieRepository(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public async Task<Post?> GetByIdAsync(Guid id)
+        public async Task<Movie?> GetByIdAsync(Guid id)
         {
-            return await _context.Posts.FindAsync(id);
+            return await _context.Movies.FindAsync(id);
         }
 
-        public async Task<PagedResultDto<Post>> GetAllAsync(PostQueryDto query)
+        public async Task<PagedResultDto<Movie>> GetAllAsync(MovieQueryDto query)
         {
-            var queryable = _context.Posts.AsQueryable();
+            var queryable = _context.Movies.AsQueryable();
 
             // Search
             if (!string.IsNullOrWhiteSpace(query.Search))
@@ -32,12 +32,21 @@ namespace Project.Repositories
                     p.Description.ToLower().Contains(searchTerm));
             }
 
+            // Filter by Genre
+            if (!string.IsNullOrWhiteSpace(query.Genre))
+            {
+                queryable = queryable.Where(p => p.Genre != null && p.Genre.ToLower() == query.Genre.ToLower());
+            }
+
             // Sort
             queryable = query.SortBy?.ToLower() switch
             {
                 "name" => query.SortOrder?.ToLower() == "desc" 
                     ? queryable.OrderByDescending(p => p.Name)
                     : queryable.OrderBy(p => p.Name),
+                "rating" => query.SortOrder?.ToLower() == "desc"
+                    ? queryable.OrderByDescending(p => p.Rating ?? 0)
+                    : queryable.OrderBy(p => p.Rating ?? 0),
                 "createdat" => query.SortOrder?.ToLower() == "desc"
                     ? queryable.OrderByDescending(p => p.CreatedAt)
                     : queryable.OrderBy(p => p.CreatedAt),
@@ -56,7 +65,7 @@ namespace Project.Repositories
                 .Take(query.PageSize)
                 .ToListAsync();
 
-            return new PagedResultDto<Post>
+            return new PagedResultDto<Movie>
             {
                 Items = items,
                 TotalCount = totalCount,
@@ -65,37 +74,37 @@ namespace Project.Repositories
             };
         }
 
-        public async Task<Post> CreateAsync(Post post)
+        public async Task<Movie> CreateAsync(Movie movie)
         {
-            post.CreatedAt = DateTime.UtcNow;
-            post.UpdatedAt = DateTime.UtcNow;
-            _context.Posts.Add(post);
+            movie.CreatedAt = DateTime.UtcNow;
+            movie.UpdatedAt = DateTime.UtcNow;
+            _context.Movies.Add(movie);
             await _context.SaveChangesAsync();
-            return post;
+            return movie;
         }
 
-        public async Task<Post> UpdateAsync(Post post)
+        public async Task<Movie> UpdateAsync(Movie movie)
         {
-            post.UpdatedAt = DateTime.UtcNow;
-            _context.Posts.Update(post);
+            movie.UpdatedAt = DateTime.UtcNow;
+            _context.Movies.Update(movie);
             await _context.SaveChangesAsync();
-            return post;
+            return movie;
         }
 
         public async Task<bool> DeleteAsync(Guid id)
         {
-            var post = await _context.Posts.FindAsync(id);
-            if (post == null)
+            var movie = await _context.Movies.FindAsync(id);
+            if (movie == null)
                 return false;
 
-            _context.Posts.Remove(post);
+            _context.Movies.Remove(movie);
             await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> ExistsAsync(Guid id)
         {
-            return await _context.Posts.AnyAsync(p => p.Id == id);
+            return await _context.Movies.AnyAsync(p => p.Id == id);
         }
     }
 }

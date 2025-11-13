@@ -47,7 +47,7 @@ namespace Project.Services
                 {
                     File = new FileDescription(fileName, new MemoryStream(imageBytes)),
                     PublicId = publicId,
-                    Folder = "posts", // Optional: organize images in folders
+                    Folder = "movies", // Optional: organize images in folders
                     Overwrite = false
                 };
 

@@ -10,13 +10,13 @@ namespace Project.Data
         {
         }
 
-        public DbSet<Post> Posts { get; set; }
+        public DbSet<Movie> Movies { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Post>(entity =>
+            modelBuilder.Entity<Movie>(entity =>
             {
                 entity.HasIndex(e => e.Name);
                 entity.HasIndex(e => e.CreatedAt);

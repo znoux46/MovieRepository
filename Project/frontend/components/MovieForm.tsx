@@ -1,25 +1,25 @@
 'use client'
 
 import { UseFormRegister, UseFormHandleSubmit, FieldErrors, UseFormWatch, UseFormSetValue } from 'react-hook-form'
-import { CreatePostDto, UpdatePostDto, postApi } from '@/lib/api'
+import { CreateMovieDto, UpdateMovieDto, movieApi } from '@/lib/api'
 import Image from 'next/image'
-import { FileText, Image as ImageIcon, Loader2, Upload, X } from 'lucide-react'
+import { FileText, Image as ImageIcon, Loader2, Upload, X, Film, Star } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useRef } from 'react'
 import toast from 'react-hot-toast'
 
-interface PostFormProps {
-  register: UseFormRegister<CreatePostDto | UpdatePostDto>
-  handleSubmit: UseFormHandleSubmit<CreatePostDto | UpdatePostDto>
-  onSubmit: (data: CreatePostDto | UpdatePostDto) => void
-  errors: FieldErrors<CreatePostDto | UpdatePostDto>
-  watch: UseFormWatch<CreatePostDto | UpdatePostDto>
-  setValue: UseFormSetValue<CreatePostDto | UpdatePostDto>
+interface MovieFormProps {
+  register: UseFormRegister<CreateMovieDto | UpdateMovieDto>
+  handleSubmit: UseFormHandleSubmit<CreateMovieDto | UpdateMovieDto>
+  onSubmit: (data: CreateMovieDto | UpdateMovieDto) => void
+  errors: FieldErrors<CreateMovieDto | UpdateMovieDto>
+  watch: UseFormWatch<CreateMovieDto | UpdateMovieDto>
+  setValue: UseFormSetValue<CreateMovieDto | UpdateMovieDto>
   isLoading: boolean
   submitLabel: string
 }
 
-export default function PostForm({
+export default function MovieForm({
   register,
   handleSubmit,
   onSubmit,
@@ -28,10 +28,14 @@ export default function PostForm({
   setValue,
   isLoading,
   submitLabel,
-}: PostFormProps) {
+}: MovieFormProps) {
   const imageUrl = watch('imageUrl')
   const name = watch('name')
   const description = watch('description')
+  const genre = watch('genre')
+  const rating = watch('rating')
+  
+  const genres = ['Action', 'Comedy', 'Drama', 'Horror', 'Sci-Fi', 'Thriller', 'Romance', 'Adventure', 'Animation', 'Documentary']
   const [uploading, setUploading] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -63,7 +67,7 @@ export default function PostForm({
     // Upload to Cloudinary
     try {
       setUploading(true)
-      const uploadedUrl = await postApi.uploadImage(file)
+      const uploadedUrl = await movieApi.uploadImage(file)
       setValue('imageUrl', uploadedUrl)
       toast.success('Image uploaded successfully!')
     } catch (error: any) {
@@ -104,7 +108,7 @@ export default function PostForm({
             maxLength: { value: 200, message: 'Name must not exceed 200 characters' },
           })}
           className={`input-field ${errors.name ? 'input-field-error' : 'border-gray-300'}`}
-          placeholder="Enter post name"
+          placeholder="Enter movie name"
         />
         <AnimatePresence>
           {errors.name && (
@@ -139,7 +143,7 @@ export default function PostForm({
           })}
           rows={6}
           className={`input-field ${errors.description ? 'input-field-error' : 'border-gray-300'} resize-none`}
-          placeholder="Enter post description"
+          placeholder="Enter movie description"
         />
         <AnimatePresence>
           {errors.description && (
@@ -156,6 +160,79 @@ export default function PostForm({
         {description && (
           <p className="mt-1 text-sm text-gray-500">{description.length}/2000 characters</p>
         )}
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.15 }}
+        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+      >
+        <div>
+          <label htmlFor="genre" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+            <Film className="h-4 w-4" />
+            Genre (Optional)
+          </label>
+          <select
+            id="genre"
+            {...register('genre')}
+            className={`input-field ${errors.genre ? 'input-field-error' : 'border-gray-300'}`}
+          >
+            <option value="">Select a genre</option>
+            {genres.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+          <AnimatePresence>
+            {errors.genre && (
+              <motion.p
+                initial={{ opacity: 0, y: -5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-1 text-sm text-red-600"
+              >
+                {errors.genre.message as string}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div>
+          <label htmlFor="rating" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+            <Star className="h-4 w-4" />
+            Rating (Optional, 1-5)
+          </label>
+          <select
+            id="rating"
+            {...register('rating', {
+              valueAsNumber: true,
+              min: { value: 1, message: 'Rating must be at least 1' },
+              max: { value: 5, message: 'Rating must be at most 5' },
+            })}
+            className={`input-field ${errors.rating ? 'input-field-error' : 'border-gray-300'}`}
+          >
+            <option value="">Select a rating</option>
+            {[1, 2, 3, 4, 5].map((r) => (
+              <option key={r} value={r}>
+                {r} {r === 1 ? 'star' : 'stars'}
+              </option>
+            ))}
+          </select>
+          <AnimatePresence>
+            {errors.rating && (
+              <motion.p
+                initial={{ opacity: 0, y: -5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-1 text-sm text-red-600"
+              >
+                {errors.rating.message as string}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
       </motion.div>
 
       <motion.div

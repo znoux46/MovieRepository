@@ -1,19 +1,19 @@
 'use client'
 
-import { Post } from '@/lib/api'
-import PostCard from './PostCard'
+import { Movie } from '@/lib/api'
+import MovieCard from './MovieCard'
 import { motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 
-interface PostListProps {
-  posts: Post[]
+interface MovieListProps {
+  movies: Movie[]
   hasNextPage: boolean
   isFetchingNextPage: boolean
   onLoadMore: () => void
 }
 
-export default function PostList({ posts, hasNextPage, isFetchingNextPage, onLoadMore }: PostListProps) {
+export default function MovieList({ movies, hasNextPage, isFetchingNextPage, onLoadMore }: MovieListProps) {
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -48,8 +48,8 @@ export default function PostList({ posts, hasNextPage, isFetchingNextPage, onLoa
       className="max-w-2xl mx-auto"
     >
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-        {posts.map((post, index) => (
-          <PostCard key={post.id} post={post} index={index} />
+        {movies.map((movie, index) => (
+          <MovieCard key={movie.id} movie={movie} index={index} />
         ))}
       </div>
 
@@ -59,15 +59,15 @@ export default function PostList({ posts, hasNextPage, isFetchingNextPage, onLoa
           {isFetchingNextPage && (
             <div className="flex items-center gap-2 text-gray-500">
               <Loader2 className="h-5 w-5 animate-spin" />
-              <span>Loading more posts...</span>
+              <span>Loading more movies...</span>
             </div>
           )}
         </div>
       )}
 
-      {!hasNextPage && posts.length > 0 && (
+      {!hasNextPage && movies.length > 0 && (
         <div className="text-center py-8 text-gray-500 text-sm">
-          No more posts to load
+          No more movies to load
         </div>
       )}
     </motion.div>

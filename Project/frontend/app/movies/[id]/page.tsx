@@ -2,38 +2,38 @@
 
 import { useRouter, useParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
-import { postApi } from '@/lib/api'
+import { movieApi } from '@/lib/api'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, Edit, Trash2, Calendar, Clock, Loader2, AlertCircle, Check } from 'lucide-react'
+import { ArrowLeft, Edit, Trash2, Calendar, Clock, Loader2, AlertCircle, Check, Star } from 'lucide-react'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 
-export default function PostDetailPage() {
+export default function MovieDetailPage() {
   const router = useRouter()
   const params = useParams()
   const id = params.id as string
   const queryClient = useQueryClient()
 
-  const { data: post, isLoading, error } = useQuery(
-    ['post', id],
-    () => postApi.getById(id),
+  const { data: movie, isLoading, error } = useQuery(
+    ['movie', id],
+    () => movieApi.getById(id),
     { enabled: !!id }
   )
 
-  const deleteMutation = useMutation(() => postApi.delete(id), {
+  const deleteMutation = useMutation(() => movieApi.delete(id), {
     onSuccess: () => {
-      queryClient.invalidateQueries('posts')
-      toast.success('Post deleted successfully!')
+      queryClient.invalidateQueries('movies')
+      toast.success('Movie deleted successfully!')
       router.push('/')
     },
     onError: () => {
-      toast.error('Failed to delete post')
+      toast.error('Failed to delete movie')
     },
   })
 
   const handleDelete = () => {
-    if (window.confirm(`Are you sure you want to delete "${post?.name}"?`)) {
+    if (window.confirm(`Are you sure you want to delete "${movie?.name}"?`)) {
       deleteMutation.mutate()
     }
   }
@@ -73,13 +73,13 @@ export default function PostDetailPage() {
       <main className="min-h-screen py-8 px-4">
         <div className="max-w-4xl mx-auto text-center py-16">
           <Loader2 className="inline-block h-12 w-12 text-primary-600 animate-spin" />
-          <p className="mt-4 text-gray-600 font-medium">Loading post...</p>
+          <p className="mt-4 text-gray-600 font-medium">Loading movie...</p>
         </div>
       </main>
     )
   }
 
-  if (error || !post) {
+  if (error || !movie) {
     return (
       <main className="min-h-screen py-8 px-4">
         <div className="max-w-4xl mx-auto">
@@ -91,10 +91,10 @@ export default function PostDetailPage() {
             <div className="flex items-start gap-3">
               <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-red-800">Post not found</p>
+                <p className="font-semibold text-red-800">Movie not found</p>
                 <Link href="/" className="text-primary-600 hover:text-primary-700 mt-2 inline-flex items-center gap-2">
                   <ArrowLeft className="h-4 w-4" />
-                  Back to Posts
+                  Back to Movies
                 </Link>
               </div>
             </div>
@@ -114,55 +114,55 @@ export default function PostDetailPage() {
             className="inline-flex items-center gap-2 text-gray-700 hover:text-gray-900 transition-colors"
           >
             <ArrowLeft className="h-5 w-5" />
-            <span className="font-semibold">Post</span>
+            <span className="font-semibold">Movie</span>
           </Link>
         </div>
 
-        {/* Post Content */}
+        {/* Movie Content */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          {/* Post Header */}
+          {/* Movie Header */}
           <div className="px-4 pt-4 pb-2">
             <div className="flex gap-3">
               {/* Avatar */}
               <div className="flex-shrink-0">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-semibold text-lg">
-                  {post.name.charAt(0).toUpperCase()}
+                  {movie.name.charAt(0).toUpperCase()}
                 </div>
               </div>
 
-              {/* Post Info */}
+              {/* Movie Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <h1 className="font-bold text-gray-900 text-lg">{post.name}</h1>
+                  <h1 className="font-bold text-gray-900 text-lg">{movie.name}</h1>
                   <div className="w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
                     <Check className="h-3 w-3 text-white" />
                   </div>
-                  <span className="text-gray-500 text-sm">@{post.name.toLowerCase().replace(/\s+/g, '')}</span>
+                  <span className="text-gray-500 text-sm">@{movie.name.toLowerCase().replace(/\s+/g, '')}</span>
                   <span className="text-gray-500">·</span>
-                  <span className="text-gray-500 text-sm">{formatDate(post.createdAt)}</span>
+                  <span className="text-gray-500 text-sm">{formatDate(movie.createdAt)}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Post Description */}
+          {/* Movie Description */}
           <div className="px-4 py-2">
             <p className="text-gray-900 text-base leading-relaxed whitespace-pre-wrap break-words">
-              {post.description}
+              {movie.description}
             </p>
           </div>
 
-          {/* Post Image */}
-          {post.imageUrl && (
+          {/* Movie Image */}
+          {movie.imageUrl && (
             <div className="px-4 py-2">
               <div className="relative w-full rounded-2xl overflow-hidden border border-gray-200">
                 <img
-                  src={post.imageUrl}
-                  alt={post.name}
+                  src={movie.imageUrl}
+                  alt={movie.name}
                   className="w-full h-auto max-w-full"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none'
@@ -174,8 +174,17 @@ export default function PostDetailPage() {
 
           {/* Timestamp */}
           <div className="px-4 py-3 border-b border-gray-200">
-            <div className="text-gray-500 text-sm">
-              <span>{formatFullDate(post.createdAt)}</span>
+            <div className="flex items-center gap-2 text-gray-500 text-sm">
+              <span>{formatFullDate(movie.createdAt)}</span>
+              {movie.rating && (
+                <>
+                  <span className="text-gray-300">·</span>
+                  <span className="inline-flex items-center gap-1 text-yellow-600 font-medium">
+                    <Star className="h-4 w-4 fill-current" />
+                    {movie.rating}/5
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
@@ -183,7 +192,7 @@ export default function PostDetailPage() {
           <div className="px-4 py-4 border-b border-gray-200">
             <div className="flex gap-4">
               <Link
-                href={`/posts/${post.id}/edit`}
+                href={`/movies/${movie.id}/edit`}
                 className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
               >
                 <Edit className="h-4 w-4" />

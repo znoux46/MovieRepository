@@ -6,6 +6,7 @@ using Project.Validators;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using System.Text.Json.Serialization;
+using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,9 +24,9 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
     {
-        Title = "Post Management API",
+        Title = "Movie Management API",
         Version = "v1",
-        Description = "API for managing posts with name, description, and image"
+        Description = "API for managing movies with name, description, and image"
     });
 });
 
@@ -35,10 +36,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 // Repositories
-builder.Services.AddScoped<IPostRepository, PostRepository>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 
 // Services
-builder.Services.AddScoped<IPostService, PostService>();
+builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddHttpClient();
 
 // Image Upload Service - Using Cloudinary
@@ -48,7 +49,7 @@ builder.Services.AddScoped<IImageUploadService, CloudinaryService>();
 builder.Services.AddAutoMapper(typeof(Program));
 
 // FluentValidation
-builder.Services.AddValidatorsFromAssemblyContaining<CreatePostDtoValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateMovieDtoValidator>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 
@@ -106,7 +107,7 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Post Management API v1");
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Movie Management API v1");
 });
 
 // Only use HTTPS redirection in production
@@ -121,7 +122,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Ensure database is created
+// Ensure database is created and migrate schema
 using (var scope = app.Services.CreateScope())
 {
     try
@@ -130,6 +131,63 @@ using (var scope = app.Services.CreateScope())
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
         logger.LogInformation("Checking database connection...");
         dbContext.Database.EnsureCreated();
+        
+        // Add Genre and Rating columns if they don't exist
+        try
+        {
+            // Check if Genre column exists using raw connection
+            var connection = dbContext.Database.GetDbConnection();
+            var wasOpen = connection.State == System.Data.ConnectionState.Open;
+            if (!wasOpen) await connection.OpenAsync();
+            
+            bool genreExists = false;
+            try
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = @"
+                    SELECT COUNT(*) 
+                    FROM information_schema.columns 
+                    WHERE table_name = 'Movies' AND column_name = 'Genre';
+                ";
+                var count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                genreExists = count > 0;
+            }
+            finally
+            {
+                if (!wasOpen) await connection.CloseAsync();
+            }
+            
+            if (!genreExists)
+            {
+                logger.LogInformation("Adding Genre and Rating columns to Movies table...");
+                await dbContext.Database.ExecuteSqlRawAsync(@"
+                    ALTER TABLE ""Movies"" 
+                    ADD COLUMN IF NOT EXISTS ""Genre"" VARCHAR(100) NULL,
+                    ADD COLUMN IF NOT EXISTS ""Rating"" INTEGER NULL;
+                ");
+                
+                // Add constraint (PostgreSQL doesn't support IF NOT EXISTS for constraints, so we'll try-catch)
+                try
+                {
+                    await dbContext.Database.ExecuteSqlRawAsync(@"
+                        ALTER TABLE ""Movies""
+                        ADD CONSTRAINT ""CK_Movies_Rating_Range"" 
+                        CHECK (""Rating"" IS NULL OR (""Rating"" >= 1 AND ""Rating"" <= 5));
+                    ");
+                }
+                catch
+                {
+                    // Constraint may already exist, ignore
+                }
+                
+                logger.LogInformation("Successfully added Genre and Rating columns.");
+            }
+        }
+        catch (Exception migrationEx)
+        {
+            logger.LogWarning(migrationEx, "Could not add Genre/Rating columns. They may already exist.");
+        }
+        
         logger.LogInformation("Database ready.");
     }
     catch (Exception ex)

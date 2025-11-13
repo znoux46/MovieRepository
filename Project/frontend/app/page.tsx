@@ -2,22 +2,22 @@
 
 import { useState, useMemo } from 'react'
 import { useInfiniteQuery } from 'react-query'
-import { postApi, PostQuery } from '@/lib/api'
-import PostList from '@/components/PostList'
+import { movieApi, MovieQuery } from '@/lib/api'
+import MovieList from '@/components/MovieList'
 import FilterBar from '@/components/FilterBar'
 import Link from 'next/link'
 import { Plus, FileText, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 export default function Home() {
-  const [baseQuery, setBaseQuery] = useState<Omit<PostQuery, 'page' | 'pageSize'>>({
+  const [baseQuery, setBaseQuery] = useState<Omit<MovieQuery, 'page' | 'pageSize'>>({
     sortBy: 'createdAt',
     sortOrder: 'desc',
   })
 
   const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery(
-    ['posts', baseQuery],
-    ({ pageParam = 1 }) => postApi.getAll({
+    ['movies', baseQuery],
+    ({ pageParam = 1 }) => movieApi.getAll({
       ...baseQuery,
       page: pageParam,
       pageSize: 6,
@@ -30,7 +30,7 @@ export default function Home() {
     }
   )
 
-  const allPosts = useMemo(() => {
+  const allMovies = useMemo(() => {
     return data?.pages.flatMap(page => page.items) ?? []
   }, [data])
 
@@ -40,6 +40,10 @@ export default function Home() {
 
   const handleSortChange = (sortBy: string, sortOrder: 'asc' | 'desc') => {
     setBaseQuery(prev => ({ ...prev, sortBy, sortOrder }))
+  }
+
+  const handleGenreChange = (genre: string) => {
+    setBaseQuery(prev => ({ ...prev, genre: genre || undefined }))
   }
 
   const handleLoadMore = () => {
@@ -60,13 +64,13 @@ export default function Home() {
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2 flex items-center gap-3">
               <FileText className="h-10 w-10 text-primary-600" />
-              Post Management
+              Movie Management
             </h1>
-            <p className="text-gray-600">Manage your posts with ease</p>
+            <p className="text-gray-600">Manage your movies with ease</p>
           </div>
-          <Link href="/posts/new" className="btn-primary flex items-center gap-2">
+          <Link href="/movies/new" className="btn-primary flex items-center gap-2">
             <Plus className="h-5 w-5" />
-            Create New Post
+            Create New Movie
           </Link>
         </motion.div>
 
@@ -79,8 +83,10 @@ export default function Home() {
           <FilterBar
             sortBy={baseQuery.sortBy || 'createdAt'}
             sortOrder={baseQuery.sortOrder || 'desc'}
+            genre={baseQuery.genre}
             onSortChange={handleSortChange}
             onSearch={handleSearch}
+            onGenreChange={handleGenreChange}
           />
         </motion.div>
 
@@ -91,7 +97,7 @@ export default function Home() {
             className="text-center py-16"
           >
             <Loader2 className="inline-block h-12 w-12 text-primary-600 animate-spin" />
-            <p className="mt-4 text-gray-600 font-medium">Loading posts...</p>
+            <p className="mt-4 text-gray-600 font-medium">Loading movies...</p>
           </motion.div>
         )}
 
@@ -104,7 +110,7 @@ export default function Home() {
             <div className="flex items-start gap-3">
               <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-red-800 mb-1">Error loading posts</p>
+                <p className="font-semibold text-red-800 mb-1">Error loading movies</p>
                 <p className="text-sm text-red-700">
                   {(error as any)?.response?.data?.message || (error as any)?.message || 'Please try again later.'}
                 </p>
@@ -123,26 +129,26 @@ export default function Home() {
           </motion.div>
         ) : null}
 
-        {allPosts.length > 0 && !isLoading && (
-          <PostList
-            posts={allPosts}
+        {allMovies.length > 0 && !isLoading && (
+          <MovieList
+            movies={allMovies}
             hasNextPage={hasNextPage ?? false}
             isFetchingNextPage={isFetchingNextPage}
             onLoadMore={handleLoadMore}
           />
         )}
 
-        {allPosts.length === 0 && !isLoading && (
+        {allMovies.length === 0 && !isLoading && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             className="card p-12 text-center"
           >
             <FileText className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 text-lg mb-4 font-medium">No posts found</p>
-            <Link href="/posts/new" className="btn-primary inline-flex items-center gap-2">
+            <p className="text-gray-600 text-lg mb-4 font-medium">No movies found</p>
+            <Link href="/movies/new" className="btn-primary inline-flex items-center gap-2">
               <Plus className="h-5 w-5" />
-              Create your first post
+              Create your first movie
             </Link>
           </motion.div>
         )}

@@ -38,29 +38,36 @@ api.interceptors.response.use(
   }
 )
 
-export interface Post {
+export interface Movie {
   id: string
   name: string
   description: string
   imageUrl?: string
+  genre?: string
+  rating?: number
   createdAt: string
   updatedAt: string
 }
 
-export interface CreatePostDto {
+export interface CreateMovieDto {
   name: string
   description: string
   imageUrl?: string
+  genre?: string
+  rating?: number
 }
 
-export interface UpdatePostDto {
+export interface UpdateMovieDto {
   name: string
   description: string
   imageUrl?: string
+  genre?: string
+  rating?: number
 }
 
-export interface PostQuery {
+export interface MovieQuery {
   search?: string
+  genre?: string
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
   page?: number
@@ -77,29 +84,29 @@ export interface PagedResult<T> {
   hasNextPage: boolean
 }
 
-export const postApi = {
-  getAll: async (query?: PostQuery): Promise<PagedResult<Post>> => {
-    const response = await api.get<PagedResult<Post>>('/posts', { params: query })
+export const movieApi = {
+  getAll: async (query?: MovieQuery): Promise<PagedResult<Movie>> => {
+    const response = await api.get<PagedResult<Movie>>('/movies', { params: query })
     return response.data
   },
 
-  getById: async (id: string): Promise<Post> => {
-    const response = await api.get<Post>(`/posts/${id}`)
+  getById: async (id: string): Promise<Movie> => {
+    const response = await api.get<Movie>(`/movies/${id}`)
     return response.data
   },
 
-  create: async (data: CreatePostDto): Promise<Post> => {
-    const response = await api.post<Post>('/posts', data)
+  create: async (data: CreateMovieDto): Promise<Movie> => {
+    const response = await api.post<Movie>('/movies', data)
     return response.data
   },
 
-  update: async (id: string, data: UpdatePostDto): Promise<Post> => {
-    const response = await api.put<Post>(`/posts/${id}`, data)
+  update: async (id: string, data: UpdateMovieDto): Promise<Movie> => {
+    const response = await api.put<Movie>(`/movies/${id}`, data)
     return response.data
   },
 
   delete: async (id: string): Promise<void> => {
-    await api.delete(`/posts/${id}`)
+    await api.delete(`/movies/${id}`)
   },
 
   uploadImage: async (file: File): Promise<string> => {

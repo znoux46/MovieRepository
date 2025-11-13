@@ -3,54 +3,54 @@
 import { useRouter, useParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { useForm } from 'react-hook-form'
-import { postApi, UpdatePostDto } from '@/lib/api'
-import PostForm from '@/components/PostForm'
+import { movieApi, UpdateMovieDto } from '@/lib/api'
+import MovieForm from '@/components/MovieForm'
 import Link from 'next/link'
 import { ArrowLeft, Edit, Loader2, AlertCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 
-export default function EditPostPage() {
+export default function EditMoviePage() {
   const router = useRouter()
   const params = useParams()
   const id = params.id as string
   const queryClient = useQueryClient()
 
-  const { data: post, isLoading } = useQuery(
-    ['post', id],
-    () => postApi.getById(id),
+  const { data: movie, isLoading } = useQuery(
+    ['movie', id],
+    () => movieApi.getById(id),
     { enabled: !!id }
   )
 
-  const { register, handleSubmit, formState: { errors }, watch, setValue, reset } = useForm<UpdatePostDto>({
-    defaultValues: post,
+  const { register, handleSubmit, formState: { errors }, watch, setValue, reset } = useForm<UpdateMovieDto>({
+    defaultValues: movie,
   })
 
-  // Reset form when post data loads
-  if (post && !watch('name')) {
+  // Reset form when movie data loads
+  if (movie && !watch('name')) {
     reset({
-      name: post.name,
-      description: post.description,
-      imageUrl: post.imageUrl || '',
+      name: movie.name,
+      description: movie.description,
+      imageUrl: movie.imageUrl || '',
     })
   }
 
   const updateMutation = useMutation(
-    (data: UpdatePostDto) => postApi.update(id, data),
+    (data: UpdateMovieDto) => movieApi.update(id, data),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries('posts')
-        queryClient.invalidateQueries(['post', id])
-        toast.success('Post updated successfully!')
+        queryClient.invalidateQueries('movies')
+        queryClient.invalidateQueries(['movie', id])
+        toast.success('Movie updated successfully!')
         router.push('/')
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'Failed to update post')
+        toast.error(error?.response?.data?.message || 'Failed to update movie')
       },
     }
   )
 
-  const onSubmit = (data: UpdatePostDto) => {
+  const onSubmit = (data: UpdateMovieDto) => {
     updateMutation.mutate(data)
   }
 
@@ -59,13 +59,13 @@ export default function EditPostPage() {
       <main className="min-h-screen py-8 px-4">
         <div className="max-w-3xl mx-auto text-center py-16">
           <Loader2 className="inline-block h-12 w-12 text-primary-600 animate-spin" />
-          <p className="mt-4 text-gray-600 font-medium">Loading post...</p>
+          <p className="mt-4 text-gray-600 font-medium">Loading movie...</p>
         </div>
       </main>
     )
   }
 
-  if (!post) {
+  if (!movie) {
     return (
       <main className="min-h-screen py-8 px-4">
         <div className="max-w-3xl mx-auto">
@@ -77,10 +77,10 @@ export default function EditPostPage() {
             <div className="flex items-start gap-3">
               <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-red-800">Post not found</p>
+                <p className="font-semibold text-red-800">Movie not found</p>
                 <Link href="/" className="text-primary-600 hover:text-primary-700 mt-2 inline-flex items-center gap-2">
                   <ArrowLeft className="h-4 w-4" />
-                  Back to Posts
+                  Back to Movies
                 </Link>
               </div>
             </div>
@@ -100,15 +100,15 @@ export default function EditPostPage() {
           className="mb-6"
         >
           <Link
-            href={`/posts/${id}`}
+            href={`/movies/${id}`}
             className="text-primary-600 hover:text-primary-700 font-semibold mb-4 inline-flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Post
+            Back to Movie
           </Link>
           <h1 className="text-4xl font-bold text-gray-900 flex items-center gap-3">
             <Edit className="h-10 w-10 text-primary-600" />
-            Edit Post
+            Edit Movie
           </h1>
         </motion.div>
 
@@ -118,7 +118,7 @@ export default function EditPostPage() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="card p-6"
         >
-          <PostForm
+          <MovieForm
             register={register}
             handleSubmit={handleSubmit}
             onSubmit={onSubmit}
@@ -126,7 +126,7 @@ export default function EditPostPage() {
             watch={watch}
             setValue={setValue}
             isLoading={updateMutation.isLoading}
-            submitLabel="Update Post"
+            submitLabel="Update Movie"
           />
 
           {updateMutation.isError && (
@@ -138,7 +138,7 @@ export default function EditPostPage() {
               <div className="flex items-start gap-3">
                 <AlertCircle className="h-5 w-5 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold">Error updating post</p>
+                  <p className="font-semibold">Error updating movie</p>
                   <p className="text-sm mt-1">Please check your input and try again.</p>
                 </div>
               </div>

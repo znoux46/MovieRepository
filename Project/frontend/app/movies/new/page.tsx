@@ -3,31 +3,31 @@
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from 'react-query'
-import { postApi, CreatePostDto } from '@/lib/api'
-import PostForm from '@/components/PostForm'
+import { movieApi, CreateMovieDto } from '@/lib/api'
+import MovieForm from '@/components/MovieForm'
 import Link from 'next/link'
 import { ArrowLeft, Plus, AlertCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 
-export default function NewPostPage() {
+export default function NewMoviePage() {
   const router = useRouter()
   const queryClient = useQueryClient()
 
-  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm<CreatePostDto>()
+  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm<CreateMovieDto>()
 
-  const createMutation = useMutation(postApi.create, {
+  const createMutation = useMutation(movieApi.create, {
     onSuccess: () => {
-      queryClient.invalidateQueries('posts')
-      toast.success('Post created successfully!')
+      queryClient.invalidateQueries('movies')
+      toast.success('Movie created successfully!')
       router.push('/')
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create post')
+      toast.error(error?.response?.data?.message || 'Failed to create movie')
     },
   })
 
-  const onSubmit = (data: CreatePostDto) => {
+  const onSubmit = (data: CreateMovieDto) => {
     createMutation.mutate(data)
   }
 
@@ -45,11 +45,11 @@ export default function NewPostPage() {
             className="text-primary-600 hover:text-primary-700 font-semibold mb-4 inline-flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Posts
+            Back to Movies
           </Link>
           <h1 className="text-4xl font-bold text-gray-900 flex items-center gap-3">
             <Plus className="h-10 w-10 text-primary-600" />
-            Create New Post
+            Create New Movie
           </h1>
         </motion.div>
 
@@ -59,7 +59,7 @@ export default function NewPostPage() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="card p-6"
         >
-          <PostForm
+          <MovieForm
             register={register}
             handleSubmit={handleSubmit}
             onSubmit={onSubmit}
@@ -67,7 +67,7 @@ export default function NewPostPage() {
             watch={watch}
             setValue={setValue}
             isLoading={createMutation.isLoading}
-            submitLabel="Create Post"
+            submitLabel="Create Movie"
           />
 
           {createMutation.isError && (
@@ -79,7 +79,7 @@ export default function NewPostPage() {
               <div className="flex items-start gap-3">
                 <AlertCircle className="h-5 w-5 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold">Error creating post</p>
+                  <p className="font-semibold">Error creating movie</p>
                   <p className="text-sm mt-1">
                     {(createMutation.error as any)?.response?.data?.message || 
                      (createMutation.error as any)?.message || 

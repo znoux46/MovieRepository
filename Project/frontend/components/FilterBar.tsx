@@ -7,12 +7,16 @@ import { motion } from 'framer-motion'
 interface FilterBarProps {
   sortBy: string
   sortOrder: 'asc' | 'desc'
+  genre?: string
   onSortChange: (sortBy: string, sortOrder: 'asc' | 'desc') => void
   onSearch: (search: string) => void
+  onGenreChange: (genre: string) => void
 }
 
-export default function FilterBar({ sortBy, sortOrder, onSortChange, onSearch }: FilterBarProps) {
+export default function FilterBar({ sortBy, sortOrder, genre, onSortChange, onSearch, onGenreChange }: FilterBarProps) {
   const [searchValue, setSearchValue] = useState('')
+  
+  const genres = ['Action', 'Comedy', 'Drama', 'Horror', 'Sci-Fi', 'Thriller', 'Romance', 'Adventure', 'Animation', 'Documentary']
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -47,6 +51,25 @@ export default function FilterBar({ sortBy, sortOrder, onSortChange, onSearch }:
         </button>
         <span className="text-gray-300">|</span>
         <button
+          onClick={() => onSortChange('rating', sortOrder)}
+          className={`relative px-4 py-2 text-sm font-medium transition-colors ${
+            sortBy === 'rating'
+              ? 'text-gray-900'
+              : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          By Rating
+          {sortBy === 'rating' && (
+            <motion.div
+              layoutId="activeTab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-500"
+              initial={false}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            />
+          )}
+        </button>
+        <span className="text-gray-300">|</span>
+        <button
           onClick={() => onSortChange('createdAt', sortOrder)}
           className={`relative px-4 py-2 text-sm font-medium transition-colors ${
             sortBy === 'createdAt'
@@ -65,6 +88,20 @@ export default function FilterBar({ sortBy, sortOrder, onSortChange, onSearch }:
           )}
         </button>
       </div>
+
+      {/* Genre Filter */}
+      <select
+        value={genre || ''}
+        onChange={(e) => onGenreChange(e.target.value || '')}
+        className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+      >
+        <option value="">All Genres</option>
+        {genres.map((g) => (
+          <option key={g} value={g}>
+            {g}
+          </option>
+        ))}
+      </select>
 
       {/* Sort Order Toggle */}
       <button
@@ -88,7 +125,7 @@ export default function FilterBar({ sortBy, sortOrder, onSortChange, onSearch }:
             type="text"
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Search posts..."
+            placeholder="Search movies..."
             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
@@ -96,4 +133,5 @@ export default function FilterBar({ sortBy, sortOrder, onSortChange, onSearch }:
     </div>
   )
 }
+
 

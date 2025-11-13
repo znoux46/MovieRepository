@@ -66,3 +66,23 @@ coverage/
 *.pem
 *.cache
 
+# AppSettings - ignore appsettings.json but keep Production
+Project/appsettings.json
+Project/appsettings.Development.json
+Project/appsettings.*.json
+!Project/appsettings.Production.json
+
+# SQL scripts
+*.sql
+
+# Documentation files (except main README)
+*.md
+!README.md
+
+# Config files
+*.txt
+render.yaml
+Project/.buildpacks
+Project/Project.http
+Project/Project.csproj.user
+
